@@ -1,0 +1,973 @@
+openapi: 3.0.3
+info:
+  title: gdoc-api
+  version: 0.5.0
+  description: |
+    API de gestão de documentos de empresas e imóveis.
+
+    Este arquivo descreve o contrato **atual** do código, que ainda difere da
+    spec (`docs/spec.md`): rotas sem o prefixo `/api/v1`, campos em PascalCase
+    e respostas sem os envelopes `{data}` / `{error}`. Atualize junto com
+    qualquer mudança de contrato.
+
+    - `Id` e `CreatedAt` são gerados pelo servidor e ignorados no corpo.
+    - `PUT` substitui o registro inteiro (campo omitido vira vazio/`null`).
+    - Erros retornam uma string JSON com a mensagem.
+servers:
+  - url: http://localhost:3001
+    description: docker compose
+  - url: http://localhost:3000
+    description: go run
+tags:
+  - name: Autenticação
+  - name: Usuários
+  - name: Empresas
+  - name: Imóveis
+  - name: Tipos de documento
+  - name: Documentos
+paths:
+  /:
+    get:
+      summary: Verifica se a API está no ar
+      responses:
+        "200":
+          description: API no ar
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Hello, World 👋!
+  /auth/login:
+    post:
+      tags: [Autenticação]
+      summary: Autentica com e-mail e senha e devolve um token JWT
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Autenticado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Login"
+        "400":
+          $ref: "#/components/responses/Error"
+        "401":
+          $ref: "#/components/responses/Error"
+  /user:
+    get:
+      tags: [Usuários]
+      summary: Lista usuários
+      responses:
+        "200":
+          description: Lista ordenada por Id
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/User"
+        "500":
+          $ref: "#/components/responses/Error"
+    post:
+      tags: [Usuários]
+      summary: Cadastra usuário
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserInput"
+      responses:
+        "201":
+          description: Criado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "400":
+          $ref: "#/components/responses/Error"
+        "409":
+          $ref: "#/components/responses/Error"
+        "422":
+          $ref: "#/components/responses/Error"
+  /user/{id}:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    get:
+      tags: [Usuários]
+      summary: Consulta usuário
+      responses:
+        "200":
+          description: Encontrado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "400":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+    put:
+      tags: [Usuários]
+      summary: Atualiza usuário
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserInput"
+      responses:
+        "200":
+          description: Atualizado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "400":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+        "409":
+          $ref: "#/components/responses/Error"
+        "422":
+          $ref: "#/components/responses/Error"
+    delete:
+      tags: [Usuários]
+      summary: Exclui usuário
+      responses:
+        "204":
+          description: Excluído
+        "404":
+          $ref: "#/components/responses/Error"
+        "409":
+          $ref: "#/components/responses/Error"
+  /company:
+    get:
+      tags: [Empresas]
+      summary: Lista empresas
+      responses:
+        "200":
+          description: Lista ordenada por Id
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Company"
+        "500":
+          $ref: "#/components/responses/Error"
+    post:
+      tags: [Empresas]
+      summary: Cadastra empresa
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CompanyInput"
+      responses:
+        "201":
+          description: Criado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Company"
+        "400":
+          $ref: "#/components/responses/Error"
+        "409":
+          $ref: "#/components/responses/Error"
+        "422":
+          $ref: "#/components/responses/Error"
+  /company/{id}:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    get:
+      tags: [Empresas]
+      summary: Consulta empresa
+      responses:
+        "200":
+          description: Encontrado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Company"
+        "400":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+    put:
+      tags: [Empresas]
+      summary: Atualiza empresa
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CompanyInput"
+      responses:
+        "200":
+          description: Atualizado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Company"
+        "400":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+        "409":
+          $ref: "#/components/responses/Error"
+        "422":
+          $ref: "#/components/responses/Error"
+    delete:
+      tags: [Empresas]
+      summary: Exclui empresa
+      responses:
+        "204":
+          description: Excluído
+        "404":
+          $ref: "#/components/responses/Error"
+        "409":
+          $ref: "#/components/responses/Error"
+  /building:
+    get:
+      tags: [Imóveis]
+      summary: Lista imóvels
+      responses:
+        "200":
+          description: Lista ordenada por Id
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Building"
+        "500":
+          $ref: "#/components/responses/Error"
+    post:
+      tags: [Imóveis]
+      summary: Cadastra imóvel
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BuildingInput"
+      responses:
+        "201":
+          description: Criado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Building"
+        "400":
+          $ref: "#/components/responses/Error"
+        "409":
+          $ref: "#/components/responses/Error"
+        "422":
+          $ref: "#/components/responses/Error"
+  /building/{id}:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    get:
+      tags: [Imóveis]
+      summary: Consulta imóvel
+      responses:
+        "200":
+          description: Encontrado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Building"
+        "400":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+    put:
+      tags: [Imóveis]
+      summary: Atualiza imóvel
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BuildingInput"
+      responses:
+        "200":
+          description: Atualizado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Building"
+        "400":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+        "409":
+          $ref: "#/components/responses/Error"
+        "422":
+          $ref: "#/components/responses/Error"
+    delete:
+      tags: [Imóveis]
+      summary: Exclui imóvel
+      responses:
+        "204":
+          description: Excluído
+        "404":
+          $ref: "#/components/responses/Error"
+        "409":
+          $ref: "#/components/responses/Error"
+  /document/type:
+    get:
+      tags: [Tipos de documento]
+      summary: Lista tipo de documentos
+      responses:
+        "200":
+          description: Lista ordenada por Id
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DocumentType"
+        "500":
+          $ref: "#/components/responses/Error"
+    post:
+      tags: [Tipos de documento]
+      summary: Cadastra tipo de documento
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DocumentTypeInput"
+      responses:
+        "201":
+          description: Criado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DocumentType"
+        "400":
+          $ref: "#/components/responses/Error"
+        "409":
+          $ref: "#/components/responses/Error"
+        "422":
+          $ref: "#/components/responses/Error"
+  /document/type/{id}:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    get:
+      tags: [Tipos de documento]
+      summary: Consulta tipo de documento
+      responses:
+        "200":
+          description: Encontrado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DocumentType"
+        "400":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+    put:
+      tags: [Tipos de documento]
+      summary: Atualiza tipo de documento
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DocumentTypeInput"
+      responses:
+        "200":
+          description: Atualizado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DocumentType"
+        "400":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+        "409":
+          $ref: "#/components/responses/Error"
+        "422":
+          $ref: "#/components/responses/Error"
+    delete:
+      tags: [Tipos de documento]
+      summary: Exclui tipo de documento
+      responses:
+        "204":
+          description: Excluído
+        "404":
+          $ref: "#/components/responses/Error"
+        "409":
+          $ref: "#/components/responses/Error"
+  /document:
+    get:
+      tags: [Documentos]
+      summary: Lista documentos
+      responses:
+        "200":
+          description: Lista ordenada por Id
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Document"
+        "500":
+          $ref: "#/components/responses/Error"
+    post:
+      tags: [Documentos]
+      summary: Cadastra documento
+      description: "DeliveryDate é o prazo de entrega: o usuário recebe alertas por e-mail antes e quando ele vence (se o envio de e-mail estiver configurado no servidor)."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DocumentInput"
+          multipart/form-data:
+            schema:
+              allOf:
+                - $ref: "#/components/schemas/DocumentInput"
+                - type: object
+                  properties:
+                    file:
+                      type: string
+                      format: binary
+                      description: "PDF opcional; sem ele o arquivo atual é mantido"
+      responses:
+        "201":
+          description: Criado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Document"
+        "400":
+          $ref: "#/components/responses/Error"
+        "409":
+          $ref: "#/components/responses/Error"
+        "422":
+          $ref: "#/components/responses/Error"
+  /document/{id}:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    get:
+      tags: [Documentos]
+      summary: Consulta documento
+      responses:
+        "200":
+          description: Encontrado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Document"
+        "400":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+    put:
+      tags: [Documentos]
+      summary: Atualiza documento
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DocumentInput"
+          multipart/form-data:
+            schema:
+              allOf:
+                - $ref: "#/components/schemas/DocumentInput"
+                - type: object
+                  properties:
+                    file:
+                      type: string
+                      format: binary
+                      description: "PDF opcional; sem ele o arquivo atual é mantido"
+      responses:
+        "200":
+          description: Atualizado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Document"
+        "400":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+        "409":
+          $ref: "#/components/responses/Error"
+        "422":
+          $ref: "#/components/responses/Error"
+    delete:
+      tags: [Documentos]
+      summary: Exclui documento
+      responses:
+        "204":
+          description: Excluído
+        "404":
+          $ref: "#/components/responses/Error"
+        "409":
+          $ref: "#/components/responses/Error"
+  /document/{id}/file:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    post:
+      tags: [Documentos]
+      summary: Envia ou substitui o PDF do documento
+      description: "Só PDF (conferido pelo conteúdo). Limite de MAX_UPLOAD_SIZE_MB (padrão 20 MB). O arquivo anterior é removido depois que o novo é gravado."
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        "200":
+          description: Documento com HasFile = true
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Document"
+        "400":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+        "413":
+          $ref: "#/components/responses/Error"
+    get:
+      tags: [Documentos]
+      summary: Baixa ou visualiza o PDF do documento
+      parameters:
+        - name: download
+          in: query
+          required: false
+          schema:
+            type: boolean
+          description: "true = Content-Disposition attachment; senão inline"
+      responses:
+        "200":
+          description: PDF
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        "400":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+components:
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+  responses:
+    Error:
+      description: Mensagem de erro
+      content:
+        application/json:
+          schema:
+            type: string
+            example: Registro não encontrado
+  schemas:
+    LoginInput:
+      type: object
+      required: [Email, Password]
+      properties:
+        Email:
+          type: string
+          format: email
+          example: nathaly@email.com
+        Password:
+          type: string
+          example: admin123
+    Login:
+      type: object
+      properties:
+        Token:
+          type: string
+          description: "JWT HS256; claims sub (id do usuário), email, nivel, iss, iat, exp"
+        ExpiresAt:
+          type: string
+          format: date-time
+        User:
+          $ref: "#/components/schemas/User"
+    UserInput:
+      type: object
+      required: [Name, Email, AccessLevel]
+      properties:
+        Name:
+          type: string
+          example: "Ana"
+        PhoneNumber:
+          type: string
+          nullable: true
+          example: "16999990000"
+        Email:
+          type: string
+          format: "email"
+          description: "Único; salvo em minúsculas"
+          example: "ana@exemplo.com"
+        AccessLevel:
+          type: string
+          example: "ADMIN"
+        Password:
+          type: string
+          maxLength: 72
+          description: Obrigatório no POST; no PUT, vazio mantém a senha atual. Nunca retornado.
+          example: segredo123
+    User:
+      allOf:
+        - type: object
+          properties:
+            Id:
+              type: integer
+              format: int64
+              example: 1
+            CreatedAt:
+              type: string
+              format: date-time
+        - type: object
+          properties:
+            Name:
+              type: string
+              example: "Ana"
+            PhoneNumber:
+              type: string
+              nullable: true
+              example: "16999990000"
+            Email:
+              type: string
+              format: "email"
+              description: "Único; salvo em minúsculas"
+              example: "ana@exemplo.com"
+            AccessLevel:
+              type: string
+              example: "ADMIN"
+    CompanyInput:
+      type: object
+      required: [CNPJ, LegalName, Address, City, State, IdUser]
+      properties:
+        CNPJ:
+          type: string
+          description: "Aceita máscara; salvo só com dígitos; dígitos verificadores validados"
+          example: "12345678000195"
+        LegalName:
+          type: string
+          example: "Empresa Exemplo Ltda."
+        Address:
+          type: string
+          example: "Rua das Obras"
+        Number:
+          type: string
+          nullable: true
+          example: "100"
+        Complement:
+          type: string
+          nullable: true
+        Neighborhood:
+          type: string
+          nullable: true
+          example: "Centro"
+        City:
+          type: string
+          example: "Franca"
+        State:
+          type: string
+          description: "UF"
+          example: "SP"
+        PhoneNumber:
+          type: string
+          nullable: true
+          example: "1633334444"
+        IdUser:
+          type: integer
+          format: int64
+          example: 1
+    Company:
+      allOf:
+        - type: object
+          properties:
+            Id:
+              type: integer
+              format: int64
+              example: 1
+            CreatedAt:
+              type: string
+              format: date-time
+        - type: object
+          properties:
+            CNPJ:
+              type: string
+              description: "Aceita máscara; salvo só com dígitos; dígitos verificadores validados"
+              example: "12345678000195"
+            LegalName:
+              type: string
+              example: "Empresa Exemplo Ltda."
+            Address:
+              type: string
+              example: "Rua das Obras"
+            Number:
+              type: string
+              nullable: true
+              example: "100"
+            Complement:
+              type: string
+              nullable: true
+            Neighborhood:
+              type: string
+              nullable: true
+              example: "Centro"
+            City:
+              type: string
+              example: "Franca"
+            State:
+              type: string
+              description: "UF"
+              example: "SP"
+            PhoneNumber:
+              type: string
+              nullable: true
+              example: "1633334444"
+            IdUser:
+              type: integer
+              format: int64
+              example: 1
+    BuildingInput:
+      type: object
+      required: [Description, Address, Number, Neighborhood, City, State, IdCompany, IdUser]
+      properties:
+        Description:
+          type: string
+          example: "Obra residencial"
+        Address:
+          type: string
+          example: "Rua das Flores"
+        Number:
+          type: string
+          example: "250"
+        Complement:
+          type: string
+          nullable: true
+          example: "Lote 2"
+        Neighborhood:
+          type: string
+          example: "Jardim"
+        City:
+          type: string
+          example: "Franca"
+        State:
+          type: string
+          description: "UF"
+          example: "SP"
+        ZipCode:
+          type: string
+          nullable: true
+          description: "CEP; aceita máscara; 8 dígitos"
+          example: "14400000"
+        IdCompany:
+          type: integer
+          format: int64
+          example: 1
+        IdUser:
+          type: integer
+          format: int64
+          example: 1
+    Building:
+      allOf:
+        - type: object
+          properties:
+            Id:
+              type: integer
+              format: int64
+              example: 1
+            CreatedAt:
+              type: string
+              format: date-time
+        - type: object
+          properties:
+            Description:
+              type: string
+              example: "Obra residencial"
+            Address:
+              type: string
+              example: "Rua das Flores"
+            Number:
+              type: string
+              example: "250"
+            Complement:
+              type: string
+              nullable: true
+              example: "Lote 2"
+            Neighborhood:
+              type: string
+              example: "Jardim"
+            City:
+              type: string
+              example: "Franca"
+            State:
+              type: string
+              description: "UF"
+              example: "SP"
+            ZipCode:
+              type: string
+              nullable: true
+              description: "CEP; aceita máscara; 8 dígitos"
+              example: "14400000"
+            IdCompany:
+              type: integer
+              format: int64
+              example: 1
+            IdUser:
+              type: integer
+              format: int64
+              example: 1
+    DocumentTypeInput:
+      type: object
+      required: [Description, Type, IdUser]
+      properties:
+        Description:
+          type: string
+          description: "Única"
+          example: "Alvará de Funcionamento"
+        Type:
+          type: string
+          enum: [EMPRESA, IMOVEL]
+          example: "EMPRESA"
+        IdUser:
+          type: integer
+          format: int64
+          example: 1
+    DocumentType:
+      allOf:
+        - type: object
+          properties:
+            Id:
+              type: integer
+              format: int64
+              example: 1
+            CreatedAt:
+              type: string
+              format: date-time
+        - type: object
+          properties:
+            Description:
+              type: string
+              description: "Única"
+              example: "Alvará de Funcionamento"
+            Type:
+              type: string
+              enum: [EMPRESA, IMOVEL]
+              example: "EMPRESA"
+            IdUser:
+              type: integer
+              format: int64
+              example: 1
+    DocumentInput:
+      type: object
+      required: [Description, IdDocumentType, IdUser]
+      properties:
+        Description:
+          type: string
+          example: "Alvará — sede"
+        IdCompany:
+          type: integer
+          format: int64
+          nullable: true
+          description: "Informe exatamente um entre IdCompany e IdBuilding"
+          example: 1
+        IdBuilding:
+          type: integer
+          format: int64
+          nullable: true
+          description: "Informe exatamente um entre IdCompany e IdBuilding"
+        IdDocumentType:
+          type: integer
+          format: int64
+          description: "Type deve ser EMPRESA com IdCompany e IMOVEL com IdBuilding"
+          example: 1
+        DeliveryDate:
+          type: string
+          nullable: true
+          format: "date"
+          description: "Prazo de entrega; base dos alertas por e-mail"
+          example: "2026-10-01"
+        RenewalDate:
+          type: string
+          nullable: true
+          format: "date"
+          description: "Data de renovação"
+        IdUser:
+          type: integer
+          format: int64
+          example: 1
+    Document:
+      allOf:
+        - type: object
+          properties:
+            Id:
+              type: integer
+              format: int64
+              example: 1
+            CreatedAt:
+              type: string
+              format: date-time
+            HasFile:
+              type: boolean
+              description: "true se o documento tem PDF (GET /document/{id}/file)"
+        - type: object
+          properties:
+            Description:
+              type: string
+              example: "Alvará — sede"
+            IdCompany:
+              type: integer
+              format: int64
+              nullable: true
+              description: "Informe exatamente um entre IdCompany e IdBuilding"
+              example: 1
+            IdBuilding:
+              type: integer
+              format: int64
+              nullable: true
+              description: "Informe exatamente um entre IdCompany e IdBuilding"
+            IdDocumentType:
+              type: integer
+              format: int64
+              description: "Type deve ser EMPRESA com IdCompany e IMOVEL com IdBuilding"
+              example: 1
+            DeliveryDate:
+              type: string
+              nullable: true
+              format: "date"
+              description: "Prazo de entrega; base dos alertas por e-mail"
+              example: "2026-10-01"
+            RenewalDate:
+              type: string
+              nullable: true
+              format: "date"
+              description: "Data de renovação"
+            IdUser:
+              type: integer
+              format: int64
+              example: 1

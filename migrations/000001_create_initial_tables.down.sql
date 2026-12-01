@@ -1,0 +1,5 @@
+DROP TABLE IF EXISTS documento;
+DROP TABLE IF EXISTS tipo_documento;
+DROP TABLE IF EXISTS imovel;
+DROP TABLE IF EXISTS empresa;
+DROP TABLE IF EXISTS usuario;

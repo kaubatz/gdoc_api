@@ -1,0 +1,44 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-gdoc}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-gdoc}
+      POSTGRES_DB: ${POSTGRES_DB:-gdoc}
+    ports:
+      - '${POSTGRES_PORT:-5432}:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: .
+    environment:
+      POSTGRES_CONNECTION_STRING: postgres://${POSTGRES_USER:-gdoc}:${POSTGRES_PASSWORD:-gdoc}@db:5432/${POSTGRES_DB:-gdoc}?sslmode=disable
+      ENABLE_MIGRATIONS: 'true'
+      # segredo só para desenvolvimento; defina AUTH_TOKEN_SECRET no .env fora do ambiente local
+      AUTH_TOKEN_SECRET: ${AUTH_TOKEN_SECRET:-dev-secret-troque-em-producao}
+      AUTH_TOKEN_TTL_MINUTES: ${AUTH_TOKEN_TTL_MINUTES:-30}
+      # alertas de prazo por e-mail (opcional); sem MAIL_TOKEN ficam desligados
+      MAIL_TOKEN: ${MAIL_TOKEN:-}
+      MAIL_MAILBOX_ID: ${MAIL_MAILBOX_ID:-}
+      MAIL_DISPLAY_NAME: ${MAIL_DISPLAY_NAME:-GDoc App}
+      ALERT_DAYS_BEFORE: ${ALERT_DAYS_BEFORE:-30,7,1}
+      HOST_PORT: '3000'
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:3000}
+      MAX_UPLOAD_SIZE_MB: ${MAX_UPLOAD_SIZE_MB:-20}
+    volumes:
+      - documentos:/data/documentos
+    ports:
+      - '3001:3000'
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  documentos:

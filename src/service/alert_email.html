@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="supported-color-schemes" content="dark">
+<title>{{.Subject}}</title>
+</head>
+<body style="margin:0;padding:0;background-color:#0b1020;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#0b1020;background-image:linear-gradient(135deg,#141a3a 0%,#0b1020 55%,#1a1430 100%);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+<tr><td align="center" style="padding:32px 16px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;">
+
+  <tr><td style="padding:0 4px 24px;">
+    <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+      <td width="44" height="44" align="center" valign="middle" style="width:44px;height:44px;background-color:#2f6fe4;border-radius:12px;font-size:20px;line-height:44px;">&#128193;</td>
+      <td style="padding-left:12px;">
+        <div style="color:#f1f4fb;font-size:18px;font-weight:700;line-height:22px;">GDoc</div>
+        <div style="color:#9aa3b8;font-size:13px;line-height:18px;">Gestão de documentos</div>
+      </td>
+    </tr></table>
+  </td></tr>
+
+  <tr><td style="background-color:#151b2e;border:1px solid #273052;border-radius:16px;padding:32px 28px;">
+    <div style="color:#f1f4fb;font-size:24px;font-weight:700;line-height:30px;margin:0 0 8px;">Olá, {{.FirstName}}</div>
+    <div style="color:#9aa3b8;font-size:15px;line-height:22px;margin:0 0 24px;">{{.Intro}}</div>
+
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#0f1424;border:1px solid #273052;border-radius:12px;">
+      <tr><td style="padding:20px;">
+        <span style="display:inline-block;background-color:{{.BadgeColor}};color:{{.BadgeText}};font-size:13px;font-weight:600;line-height:18px;padding:4px 12px;border-radius:999px;">&#9679;&nbsp;{{.Badge}}</span>
+        <div style="color:#f1f4fb;font-size:28px;font-weight:700;line-height:34px;margin:12px 0 4px;">{{.Countdown}}</div>
+        <div style="color:#9aa3b8;font-size:14px;line-height:20px;">Prazo de entrega: {{.Deadline}}</div>
+      </td></tr>
+    </table>
+
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:24px;">
+      <tr>
+        <td style="color:#9aa3b8;font-size:12px;font-weight:600;letter-spacing:0.5px;padding:0 0 10px;border-bottom:1px solid #273052;">Documento</td>
+        <td style="color:#9aa3b8;font-size:12px;font-weight:600;letter-spacing:0.5px;padding:0 0 10px;border-bottom:1px solid #273052;">Vinculado a</td>
+        <td align="right" style="color:#9aa3b8;font-size:12px;font-weight:600;letter-spacing:0.5px;padding:0 0 10px;border-bottom:1px solid #273052;">Vence em</td>
+      </tr>
+      <tr>
+        <td style="color:#f1f4fb;font-size:14px;line-height:20px;padding:14px 12px 14px 0;">{{.Description}}</td>
+        <td style="color:#f1f4fb;font-size:14px;line-height:20px;padding:14px 12px 14px 0;">{{.Target}}</td>
+        <td align="right" style="color:#f1f4fb;font-size:14px;line-height:20px;padding:14px 0;white-space:nowrap;">{{.Deadline}}</td>
+      </tr>
+    </table>
+
+    <div style="color:#9aa3b8;font-size:14px;line-height:20px;margin-top:20px;">Acesse o GDoc para conferir o documento.</div>
+  </td></tr>
+
+  <tr><td align="center" style="padding:24px 4px 0;color:#6b7390;font-size:12px;line-height:18px;">
+    Aviso automático do GDoc &middot; não responda este e-mail.
+  </td></tr>
+
+</table>
+</td></tr>
+</table>
+</body>
+</html>
